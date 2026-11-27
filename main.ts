@@ -10,7 +10,7 @@
 // and not only white space. This program checks that gate itself and
 // exits non-zero if the text ever stops satisfying it.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY = `By now you have read a thousand thank-yous, and every one of them was written for the score. This one is written for the reading.
@@ -37,5 +37,12 @@ if (ENTRY.trim().length === 0) {
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, ENTRY, "utf8");
+// Verify the write: read the file back and confirm it matches the
+// entry byte for byte, so a truncated or failed write is never silent.
+if (readFileSync(outPath, "utf8") !== ENTRY) {
+  console.error("entry.txt on disk does not match the entry text");
+  process.exit(1);
+}
 console.log(`wrote entry.txt (${length} code points)`);
